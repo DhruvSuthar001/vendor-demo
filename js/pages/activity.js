@@ -3,6 +3,20 @@
    ============================================ */
 
 const ActivityPage = {
+  getFilteredActivities() {
+    let logs = AppData.activityLog;
+    if (AppData.currentUser?.role === 'vendor') {
+      const vName = AppData.currentUser.name.toLowerCase();
+      const vId = AppData.currentUser.vendorId?.toLowerCase();
+      logs = logs.filter(a => {
+        const userMatch = a.user.toLowerCase().includes(vName) || (vId && a.user.toLowerCase().includes(vId));
+        const targetMatch = a.target.toLowerCase().includes(vName) || (vId && a.target.toLowerCase().includes(vId));
+        return userMatch || targetMatch;
+      });
+    }
+    return logs;
+  },
+
   render() {
     return `
       <div class="page-header">
@@ -33,7 +47,7 @@ const ActivityPage = {
 
       <div class="card">
         <div id="activity-list">
-          ${ActivityPage.renderActivities(AppData.activityLog)}
+          ${ActivityPage.renderActivities(ActivityPage.getFilteredActivities())}
         </div>
       </div>
     `;
@@ -86,8 +100,9 @@ const ActivityPage = {
   filterLogs() {
     const type = document.getElementById('activity-type-filter').value;
     const search = document.getElementById('activity-search').value.toLowerCase();
+    const logs = ActivityPage.getFilteredActivities();
 
-    let filtered = AppData.activityLog.filter(a => {
+    let filtered = logs.filter(a => {
       const matchType = !type || a.type === type;
       const matchSearch = !search || a.user.toLowerCase().includes(search) || a.action.toLowerCase().includes(search) || a.target.toLowerCase().includes(search);
       return matchType && matchSearch;

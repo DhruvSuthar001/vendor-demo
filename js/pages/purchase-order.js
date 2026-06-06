@@ -4,16 +4,26 @@
 
 const PurchaseOrderPage = {
   render() {
+    let orders = AppData.purchaseOrders;
+    if (AppData.currentUser?.role === 'vendor') {
+      orders = orders.filter(po => po.vendorId === AppData.currentUser.vendorId);
+    }
+
+    const isAdmin = AppData.currentUser?.role === 'admin';
+    const newPOButton = isAdmin ? `
+      <button class="btn btn-primary btn-sm" onclick="PurchaseOrderPage.showCreateForm()">
+        <span class="material-icons-round">add</span>
+        <span>New PO</span>
+      </button>
+    ` : '';
+
     return `
       <div class="page-header">
         <div class="page-header-left">
           <h2>Purchase Orders</h2>
           <p>Create and manage purchase orders</p>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="PurchaseOrderPage.showCreateForm()">
-          <span class="material-icons-round">add</span>
-          <span>New PO</span>
-        </button>
+        ${newPOButton}
       </div>
 
       <div class="table-wrapper">
@@ -32,7 +42,7 @@ const PurchaseOrderPage = {
             </tr>
           </thead>
           <tbody>
-            ${AppData.purchaseOrders.map(po => `
+            ${orders.map(po => `
               <tr>
                 <td style="font-weight:700;color:var(--text-brand)">${po.id}</td>
                 <td style="font-weight:500">${po.vendor}</td>
@@ -47,13 +57,16 @@ const PurchaseOrderPage = {
                     <button class="btn btn-ghost btn-icon btn-sm" title="View Details" onclick="PurchaseOrderPage.viewPO('${po.id}')">
                       <span class="material-icons-round">visibility</span>
                     </button>
-                    <button class="btn btn-ghost btn-icon btn-sm" title="Generate Invoice" onclick="PurchaseOrderPage.generateInvoice('${po.id}')">
-                      <span class="material-icons-round">receipt</span>
-                    </button>
+                    ${AppData.currentUser?.role === 'admin' || AppData.currentUser?.role === 'vendor' ? `
+                      <button class="btn btn-ghost btn-icon btn-sm" title="Generate Invoice" onclick="PurchaseOrderPage.generateInvoice('${po.id}')">
+                        <span class="material-icons-round">receipt</span>
+                      </button>
+                    ` : ''}
                   </div>
                 </td>
               </tr>
             `).join('')}
+            ${orders.length === 0 ? '<tr><td colspan="9" style="text-align:center;padding:var(--space-4);color:var(--text-tertiary)">No purchase orders found</td></tr>' : ''}
           </tbody>
         </table>
       </div>

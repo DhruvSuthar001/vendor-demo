@@ -51,7 +51,7 @@
             <select id="login-role" required>
               <option value="">Select your role</option>
               <option value="admin">Admin</option>
-              <option value="procurement">Procurement Officer</option>
+              <option value="procurement">SCM</option>
               <option value="manager">Manager</option>
               <option value="vendor">Vendor</option>
             </select>
@@ -93,7 +93,7 @@
       </div>
 
       <nav class="sidebar-nav">
-        <div class="nav-section-label">Main</div>
+        <div class="nav-section-label" id="label-main">Main</div>
         <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
           <span class="material-icons-round">dashboard</span>
           <span>Dashboard</span>
@@ -103,7 +103,7 @@
           <span>Vendors</span>
         </a>
 
-        <div class="nav-section-label">Procurement</div>
+        <div class="nav-section-label" id="label-procurement">Procurement</div>
         <a href="#" class="nav-item" data-page="rfq" id="nav-rfq">
           <span class="material-icons-round">request_quote</span>
           <span>RFQ Creation</span>
@@ -118,7 +118,7 @@
           <span class="nav-badge" id="approval-badge">3</span>
         </a>
 
-        <div class="nav-section-label">Orders & Finance</div>
+        <div class="nav-section-label" id="label-orders">Orders & Finance</div>
         <a href="#" class="nav-item" data-page="purchase-order" id="nav-purchase-order">
           <span class="material-icons-round">receipt_long</span>
           <span>Purchase Orders</span>
@@ -128,7 +128,7 @@
           <span>Invoices</span>
         </a>
 
-        <div class="nav-section-label">System</div>
+        <div class="nav-section-label" id="label-system">System</div>
         <a href="#" class="nav-item" data-page="activity" id="nav-activity">
           <span class="material-icons-round">timeline</span>
           <span>Activity Logs</span>

@@ -17,6 +17,57 @@ const App = {
     'activity': ActivityPage,
   },
 
+  rolePermissions: {
+    admin: ['dashboard', 'vendors', 'rfq', 'quotation', 'approval', 'purchase-order', 'invoice', 'activity'],
+    procurement: ['dashboard', 'vendors', 'rfq', 'quotation', 'activity'], // SCM
+    manager: ['dashboard', 'vendors', 'rfq', 'quotation', 'approval', 'purchase-order', 'activity'],
+    vendor: ['dashboard', 'purchase-order', 'invoice', 'activity']
+  },
+
+  updateSidebarNavigation() {
+    const role = AppData.currentUser?.role;
+    if (!role) return;
+
+    const permittedPages = App.rolePermissions[role] || [];
+    
+    // Hide/show nav items
+    document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+      const page = item.dataset.page;
+      if (permittedPages.includes(page)) {
+        item.style.display = 'flex';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+
+    // Hide/show section labels
+    const sections = [
+      {
+        label: document.getElementById('label-main'),
+        items: ['dashboard', 'vendors']
+      },
+      {
+        label: document.getElementById('label-procurement'),
+        items: ['rfq', 'quotation', 'approval']
+      },
+      {
+        label: document.getElementById('label-orders'),
+        items: ['purchase-order', 'invoice']
+      },
+      {
+        label: document.getElementById('label-system'),
+        items: ['activity']
+      }
+    ];
+
+    sections.forEach(sec => {
+      const hasPermitted = sec.items.some(page => permittedPages.includes(page));
+      if (sec.label) {
+        sec.label.style.display = hasPermitted ? 'block' : 'none';
+      }
+    });
+  },
+
   init() {
     // Login form
     document.getElementById('login-form').addEventListener('submit', (e) => {
@@ -172,7 +223,7 @@ const App = {
     // Pre-registered database credentials verification
     const registeredUsers = {
       'admin@gmail.com': { password: 'Admin@123', role: 'admin', name: 'Admin User' },
-      'officer@gmail.com': { password: 'Officer@123', role: 'procurement', name: 'Procurement Officer' },
+      'officer@gmail.com': { password: 'Officer@123', role: 'procurement', name: 'SCM Manager' },
       'manager@gmail.com': { password: 'Manager@123', role: 'manager', name: 'Manager' },
       'vendor@gmail.com': { password: 'Vendor@123', role: 'vendor', name: 'Vendor' }
     };
@@ -204,17 +255,42 @@ const App = {
 
     const roleLabels = {
       admin: 'Administrator',
-      procurement: 'Procurement Officer',
+      procurement: 'SCM Manager',
       manager: 'Manager',
       vendor: 'Vendor'
     };
 
-    AppData.currentUser = { email, role, name: user.name, roleLabel: roleLabels[role] };
+    let vendorId = null;
+    if (role === 'vendor') {
+      const emailLower = email.toLowerCase();
+      if (emailLower.includes('apex')) {
+        vendorId = 'V-001';
+      } else if (emailLower.includes('techvista') || emailLower.includes('dns')) {
+        vendorId = 'V-002';
+      } else if (emailLower.includes('greenfield')) {
+        vendorId = 'V-003';
+      } else if (emailLower.includes('steelcraft')) {
+        vendorId = 'V-004';
+      } else if (emailLower.includes('bharat')) {
+        vendorId = 'V-005';
+      } else if (emailLower.includes('quantum')) {
+        vendorId = 'V-006';
+      } else if (emailLower.includes('pacific')) {
+        vendorId = 'V-007';
+      } else {
+        vendorId = 'V-001'; // Default
+      }
+    }
+
+    AppData.currentUser = { email, role, name: user.name, roleLabel: roleLabels[role], vendorId: vendorId };
 
     // Update sidebar user info
     document.getElementById('user-avatar').textContent = user.name[0].toUpperCase();
     document.getElementById('user-name').textContent = user.name;
     document.getElementById('user-role-label').textContent = roleLabels[role];
+
+    // Update sidebar layout based on permissions
+    App.updateSidebarNavigation();
 
     // Animate login out
     const loginScreen = document.getElementById('login-screen');
@@ -243,6 +319,14 @@ const App = {
 
   navigate(page) {
     if (!App.pages[page]) return;
+
+    // Check permission
+    const role = AppData.currentUser?.role;
+    const permittedPages = App.rolePermissions[role] || [];
+    if (role && !permittedPages.includes(page)) {
+      Utils.toast('Access Denied: You do not have permission to view this page.', 'error');
+      return;
+    }
 
     // Cleanup previous page
     if (App.currentPageModule && App.currentPageModule.cleanup) {
