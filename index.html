@@ -20,7 +20,14 @@
 
   <!-- LOGIN SCREEN -->
   <div id="login-screen" class="login-screen">
-    <div class="login-bg-pattern"></div>
+    <div class="login-bg-split">
+      <div class="bg-half bg-left"></div>
+      <div class="bg-half bg-right"></div>
+    </div>
+    <div class="login-bg-logo">
+      <span class="material-icons-round">hub</span>
+      <div class="logo-text">VendorBridge</div>
+    </div>
     <div class="login-container">
       <div class="login-brand">
         <div class="login-logo">
@@ -29,6 +36,12 @@
         <h1>VendorBridge</h1>
         <p class="login-subtitle">Procurement & Vendor Management</p>
       </div>
+
+      <div class="login-tabs">
+        <button type="button" class="login-tab active" id="tab-login">Sign In</button>
+        <button type="button" class="login-tab" id="tab-signup">Sign Up</button>
+      </div>
+
       <form id="login-form" class="login-form" autocomplete="off">
         <div class="form-group">
           <label for="login-email">Email Address</label>
@@ -70,6 +83,114 @@
           <span class="material-icons-round">arrow_forward</span>
         </button>
       </form>
+
+      <form id="signup-form" class="signup-form hidden" autocomplete="off">
+        <div class="form-group" id="signup-name-group">
+          <label for="signup-name">Full Name</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons-round input-icon">person</span>
+            <input type="text" id="signup-name" placeholder="John Doe" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="signup-email">Email Address</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons-round input-icon">mail</span>
+            <input type="email" id="signup-email" placeholder="you@gmail.com" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="signup-password">Password</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons-round input-icon">lock</span>
+            <input type="password" id="signup-password" placeholder="Min. 6 chars, 1 letter, 1 digit" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="signup-confirm-password">Confirm Password</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons-round input-icon">lock</span>
+            <input type="password" id="signup-confirm-password" placeholder="Confirm your password" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="signup-role">Register as</label>
+          <div class="input-icon-wrapper">
+            <span class="material-icons-round input-icon">badge</span>
+            <select id="signup-role" required>
+              <option value="">Select your role</option>
+              <option value="admin">Admin</option>
+              <option value="procurement">Procurement Officer</option>
+              <option value="manager">Manager</option>
+              <option value="vendor">Vendor</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="signup-vendor-fields" class="signup-vendor-fields hidden">
+          <div class="form-group">
+            <label for="signup-vendor-name">Vendor Name</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons-round input-icon">store</span>
+              <input type="text" id="signup-vendor-name" placeholder="e.g. Acme Supplies" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signup-owner-name">Owner Name</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons-round input-icon">person</span>
+              <input type="text" id="signup-owner-name" placeholder="e.g. John Doe" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signup-company-name">Company Name</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons-round input-icon">business</span>
+              <input type="text" id="signup-company-name" placeholder="e.g. Acme Corporation Pvt Ltd" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signup-company-address">Company Address</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons-round input-icon">location_on</span>
+              <input type="text" id="signup-company-address" placeholder="e.g. 123 Industrial Area" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signup-firm-type">Type of Firm</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons-round input-icon">category</span>
+              <select id="signup-firm-type">
+                <option value="">Select firm type</option>
+                <option value="LLM">LLM</option>
+                <option value="PVT LTD">PVT LTD</option>
+                <option value="PVT GOV">PVT GOV</option>
+                <option value="GOV">GOV</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signup-gst">GST Number</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons-round input-icon">receipt</span>
+              <input type="text" id="signup-gst" placeholder="e.g. 22AAAAA0000A1Z5" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signup-pan">PAN Card Number</label>
+            <div class="input-icon-wrapper">
+              <span class="material-icons-round input-icon">credit_card</span>
+              <input type="text" id="signup-pan" placeholder="e.g. ABCDE1234F" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="signup-btn">
+          <span>Create Account</span>
+          <span class="material-icons-round">person_add</span>
+        </button>
+      </form>
+
       <p class="login-footer">© 2026 VendorBridge · Enterprise ERP Platform</p>
     </div>
   </div>

@@ -83,3 +83,30 @@
 .stagger-in > *:nth-child(6) { animation-delay: 0.30s; }
 .stagger-in > *:nth-child(7) { animation-delay: 0.36s; }
 .stagger-in > *:nth-child(8) { animation-delay: 0.42s; }
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translate(-50%, -50%) translateY(0);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-12px);
+  }
+}
+
+@keyframes slideBgLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideBgRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}

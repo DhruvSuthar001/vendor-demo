@@ -130,6 +130,81 @@ const App = {
         }
       });
     }
+
+    // Load signed up users
+    App.signedUpUsers = JSON.parse(localStorage.getItem('signedUpUsers') || '{}');
+
+    // Tab switching between Login and Signup
+    const tabLogin = document.getElementById('tab-login');
+    const tabSignup = document.getElementById('tab-signup');
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+
+    if (tabLogin && tabSignup && loginForm && signupForm) {
+      tabLogin.addEventListener('click', (e) => {
+        e.preventDefault();
+        tabLogin.classList.add('active');
+        tabSignup.classList.remove('active');
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+      });
+
+      tabSignup.addEventListener('click', (e) => {
+        e.preventDefault();
+        tabSignup.classList.add('active');
+        tabLogin.classList.remove('active');
+        signupForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+      });
+    }
+
+    // Dynamic role fields listener for Vendor Registration
+    const signupRole = document.getElementById('signup-role');
+    const signupNameGroup = document.getElementById('signup-name-group');
+    const signupVendorFields = document.getElementById('signup-vendor-fields');
+    const vendorInputs = [
+      'signup-vendor-name',
+      'signup-owner-name',
+      'signup-company-name',
+      'signup-company-address',
+      'signup-firm-type',
+      'signup-gst',
+      'signup-pan'
+    ];
+
+    if (signupRole && signupNameGroup && signupVendorFields) {
+      signupRole.addEventListener('change', () => {
+        if (signupRole.value === 'vendor') {
+          signupVendorFields.classList.remove('hidden');
+          signupNameGroup.classList.add('hidden');
+          document.getElementById('signup-name').required = false;
+
+          // Set vendor fields as required
+          vendorInputs.forEach(id => {
+            const input = document.getElementById(id);
+            if (input) input.required = true;
+          });
+        } else {
+          signupVendorFields.classList.add('hidden');
+          signupNameGroup.classList.remove('hidden');
+          document.getElementById('signup-name').required = true;
+
+          // Remove required from vendor fields
+          vendorInputs.forEach(id => {
+            const input = document.getElementById(id);
+            if (input) input.required = false;
+          });
+        }
+      });
+    }
+
+    // Signup form listener
+    if (signupForm) {
+      signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        App.handleSignup();
+      });
+    }
   },
 
   handleForgotPassword() {
@@ -174,7 +249,8 @@ const App = {
       'admin@gmail.com': { password: 'Admin@123', role: 'admin', name: 'Admin User' },
       'officer@gmail.com': { password: 'Officer@123', role: 'procurement', name: 'Procurement Officer' },
       'manager@gmail.com': { password: 'Manager@123', role: 'manager', name: 'Manager' },
-      'vendor@gmail.com': { password: 'Vendor@123', role: 'vendor', name: 'Vendor' }
+      'vendor@gmail.com': { password: 'Vendor@123', role: 'vendor', name: 'Vendor' },
+      ...App.signedUpUsers
     };
 
     let user = registeredUsers[email];
@@ -220,12 +296,103 @@ const App = {
     const loginScreen = document.getElementById('login-screen');
     loginScreen.classList.add('leaving');
 
-    setTimeout(() => {
+      setTimeout(() => {
       loginScreen.classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       App.navigate('dashboard');
       Utils.toast(`Welcome back, ${user.name}!`, 'success');
     }, 500);
+  },
+
+  handleSignup() {
+    const email = document.getElementById('signup-email').value.trim();
+    const password = document.getElementById('signup-password').value;
+    const confirmPassword = document.getElementById('signup-confirm-password').value;
+    const role = document.getElementById('signup-role').value;
+
+    let name = '';
+    let vendorData = null;
+
+    if (role === 'vendor') {
+      const vendorName = document.getElementById('signup-vendor-name').value.trim();
+      const ownerName = document.getElementById('signup-owner-name').value.trim();
+      const companyName = document.getElementById('signup-company-name').value.trim();
+      const companyAddress = document.getElementById('signup-company-address').value.trim();
+      const firmType = document.getElementById('signup-firm-type').value;
+      const gst = document.getElementById('signup-gst').value.trim();
+      const pan = document.getElementById('signup-pan').value.trim();
+
+      if (!vendorName || !ownerName || !companyName || !companyAddress || !firmType || !gst || !pan || !email || !password || !confirmPassword) {
+        Utils.toast('Please fill in all mandatory vendor fields', 'error');
+        return;
+      }
+      name = vendorName;
+      vendorData = {
+        vendorName,
+        ownerName,
+        companyName,
+        companyAddress,
+        firmType,
+        gst,
+        pan
+      };
+    } else {
+      name = document.getElementById('signup-name').value.trim();
+      if (!name || !email || !password || !confirmPassword || !role) {
+        Utils.toast('Please fill in all fields', 'error');
+        return;
+      }
+    }
+
+    // Strict Gmail ID structure check
+    const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+    if (!gmailRegex.test(email)) {
+      Utils.toast('Invalid format! Must be a valid @gmail.com address', 'error');
+      return;
+    }
+
+    // Password strength check (length >= 6, containing at least one letter and one digit)
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/;
+    if (!passwordRegex.test(password)) {
+      Utils.toast('Password must be at least 6 characters, containing a letter and a digit', 'error');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      Utils.toast('Passwords do not match', 'error');
+      return;
+    }
+
+    // Check if user already exists in pre-registered or signed up users
+    const registeredUsers = {
+      'admin@gmail.com': true,
+      'officer@gmail.com': true,
+      'manager@gmail.com': true,
+      'vendor@gmail.com': true,
+      ...App.signedUpUsers
+    };
+
+    if (registeredUsers[email]) {
+      Utils.toast('An account with this email already exists', 'error');
+      return;
+    }
+
+    // Register user
+    App.signedUpUsers[email] = { password, role, name, ...vendorData };
+    localStorage.setItem('signedUpUsers', JSON.stringify(App.signedUpUsers));
+
+    Utils.toast('Account created successfully! Please sign in.', 'success');
+    
+    // Reset signup form
+    document.getElementById('signup-form').reset();
+    document.getElementById('signup-vendor-fields').classList.add('hidden');
+    document.getElementById('signup-name-group').classList.remove('hidden');
+
+    // Switch to Sign In tab and auto-fill
+    document.getElementById('tab-login').click();
+    document.getElementById('login-email').value = email;
+    document.getElementById('login-role').value = role;
+    document.getElementById('login-password').focus();
   },
 
   handleLogout() {
