@@ -9,9 +9,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #eef2f7 0%, #dfe6ef 50%, #e8edf5 100%);
+  background: #0d0915;
   z-index: 1000;
   transition: opacity 0.5s ease, transform 0.5s ease;
+  overflow: hidden;
 }
 
 .login-screen.leaving {
@@ -19,72 +20,250 @@
   transform: scale(1.04);
 }
 
-.login-bg-pattern {
+.login-bg-split {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 20% 50%, rgba(37, 99, 235, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(14, 165, 233, 0.05) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 100%, rgba(124, 58, 237, 0.04) 0%, transparent 50%);
+  display: flex;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+/* Dark overlay to ensure contrast and excellent readability of forms */
+.login-bg-split::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.6) 100%);
+  z-index: 2;
   pointer-events: none;
 }
 
+.bg-half {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 1;
+  overflow: hidden;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease;
+  filter: brightness(0.7) contrast(1.02);
+}
+
+.bg-left {
+  background-image: url('../img/login-bg-left.png');
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  transform: translateX(-100%);
+  animation: slideBgLeft 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bg-right {
+  background-image: url('../img/login-bg-right.png');
+  transform: translateX(100%);
+  animation: slideBgRight 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bg-left:hover {
+  transform: scale(1.025);
+  filter: brightness(0.8) contrast(1.05);
+}
+
+.bg-right:hover {
+  transform: scale(1.025);
+  filter: brightness(0.8) contrast(1.05);
+}
+
+/* Background Watermark Logo */
+.login-bg-logo {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.35;
+  transition: opacity var(--transition-base);
+  user-select: none;
+  animation: subtleFloat 8s ease-in-out infinite;
+}
+
+body.dark .login-bg-logo {
+  opacity: 0.22;
+}
+
+.login-bg-logo .material-icons-round {
+  font-size: 240px;
+  background: linear-gradient(135deg, var(--brand-primary-light), var(--brand-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 12px 24px rgba(37, 99, 235, 0.25));
+}
+
+.login-bg-logo .logo-text {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-top: -20px;
+  background: linear-gradient(135deg, var(--brand-primary-light), var(--brand-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-transform: uppercase;
+}
+
+/* Glassmorphism Login/Signup Card */
 .login-container {
   position: relative;
   width: 100%;
-  max-width: 400px;
-  padding: var(--space-10);
-  animation: fadeInUp 0.7s ease;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 10;
+  transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+  
+  /* Light Theme Glass */
+  background: rgba(255, 255, 255, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.login-container::-webkit-scrollbar {
+  width: 5px;
+}
+.login-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+.login-container::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-full);
+}
+body.dark .login-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.signup-vendor-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  animation: fadeIn 0.4s ease;
+}
+
+.signup-vendor-fields.hidden {
+  display: none !important;
+}
+
+body.dark .login-container {
+  /* Dark Theme Glass */
+  background: rgba(15, 23, 42, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .login-brand {
   text-align: center;
-  margin-bottom: var(--space-10);
+  margin-bottom: var(--space-6);
 }
 
 .login-logo {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
   border-radius: var(--radius-lg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
   box-shadow: var(--shadow-glow);
 }
 
 .login-logo .material-icons-round {
-  font-size: 28px;
+  font-size: 26px;
   color: #fff;
 }
 
 .login-brand h1 {
-  font-size: var(--font-size-2xl);
+  font-size: var(--font-size-xl);
   font-weight: 700;
   letter-spacing: -0.5px;
 }
 
 .login-subtitle {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--text-tertiary);
   margin-top: var(--space-1);
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.login-form {
+/* Form Switcher Tabs */
+.login-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-6);
+  gap: var(--space-4);
+}
+
+.login-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: var(--space-3) 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  position: relative;
+  transition: color var(--transition-fast);
+  text-align: center;
+}
+
+.login-tab:hover {
+  color: var(--text-primary);
+}
+
+.login-tab.active {
+  color: var(--brand-primary);
+}
+
+.login-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--brand-primary);
+  border-radius: var(--radius-full);
+}
+
+.login-form,
+.signup-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
+  animation: fadeIn 0.4s ease;
+}
+
+.login-form.hidden,
+.signup-form.hidden {
+  display: none !important;
 }
 
 .login-footer {
   text-align: center;
   font-size: var(--font-size-xs);
   color: var(--text-tertiary);
-  margin-top: var(--space-8);
+  margin-top: var(--space-6);
 }
 
 /* ---- APP SHELL ---- */
